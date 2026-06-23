@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FridgeChef AI Agent</title>
+  <meta name="description" content="Trợ lý bếp Agentic AI có planning, memory và tool calling.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=4.1.0">
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">FC</div>
+        <div><strong>FridgeChef</strong><span>Agentic kitchen AI</span></div>
+      </div>
+      <button class="new-chat" id="newChat">+ Cuộc trò chuyện mới</button>
+
+      <nav class="nav-tabs">
+        <button class="tab active" data-tab="sessions">Hội thoại</button>
+        <button class="tab" data-tab="history">Đã nấu</button>
+        <button class="tab" data-tab="saved">Đã lưu</button>
+      </nav>
+      <div class="side-list" id="sideList"></div>
+      <section class="sidebar-inventory">
+        <span>Current Session Inventory</span>
+        <div id="sidebarInventory"><small>Chưa có nguyên liệu</small></div>
+      </section>
+
+      <div class="system-card">
+        <div class="status-line"><i></i><span>Agent đang sẵn sàng</span></div>
+        <small>Planner + Memory + 10 Tools</small>
+      </div>
+    </aside>
+
+    <main class="chat-panel">
+      <header class="topbar">
+        <button class="mobile-panel-button" id="openSidebar" aria-label="Mở thanh hội thoại">☰</button>
+        <div>
+          <h1 id="chatTitle">Trợ lý bếp của bạn</h1>
+          <p>Plan · Cook · Remember · Resume <span id="sessionDebugId" style="font-size: 10px; opacity: 0.6; display: inline-block; margin-left: 8px;">(Session: None)</span></p>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-button" id="toggleTrace">Agent Trace</button>
+          <button class="mobile-panel-button" id="openMemory" aria-label="Mở bộ nhớ và tiến độ">Tiến độ</button>
+        </div>
+      </header>
+
+      <section class="messages" id="messages">
+        <div class="welcome">
+          <span class="eyebrow">FRIDGECHEF AGENT</span>
+          <h2>Bạn đang có gì trong tủ lạnh?</h2>
+          <p>Mình sẽ nhớ nguyên liệu, món đã nấu và sở thích của bạn qua nhiều lượt trò chuyện.</p>
+          <div class="suggestions">
+            <button>Tôi có trứng, cà chua và thịt bò</button>
+            <button>Trong tủ lạnh tôi còn gì?</button>
+            <button>Tôi thích ăn cay và không ăn hải sản</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="trace-drawer" id="traceDrawer">
+        <div class="trace-head"><strong>Agent execution trace</strong><button id="closeTrace">Đóng</button></div>
+        <div id="traceList"></div>
+      </section>
+
+      <section class="composer-wrap">
+        <div class="attachments" id="attachments"></div>
+        <div class="composer">
+          <input id="fileInput" type="file" accept="image/*" multiple hidden>
+          <button class="icon-button" id="attachButton" title="Đính kèm nhiều ảnh">+</button>
+          <textarea id="messageInput" rows="1" placeholder="Nhập nguyên liệu hoặc hỏi FridgeChef..."></textarea>
+          <button class="icon-button" id="voiceButton" title="Nhập bằng giọng nói">Mic</button>
+          <button class="send-button" id="sendButton">Gửi</button>
+        </div>
+        <p class="composer-note">Agent có thể sai. Hãy kiểm tra dị ứng và an toàn thực phẩm.</p>
+      </section>
+    </main>
+
+    <aside class="memory-panel" id="memoryPanel">
+      <div class="memory-heading">
+        <div><span class="eyebrow">COOKING ASSISTANT</span><h3>Tiến độ & bộ nhớ</h3></div>
+        <div class="panel-actions">
+          <button id="refreshMemory">Làm mới</button>
+          <button class="mobile-close" id="closeMemory">Đóng</button>
+        </div>
+      </div>
+      <section class="cooking-block" id="cookingPanel">
+        <div class="cooking-empty">
+          <span class="cooking-icon">01</span>
+          <strong>Chưa có món đang nấu</strong>
+          <p>Chọn “Nấu món này” trong một công thức để bắt đầu hướng dẫn từng bước.</p>
+        </div>
+      </section>
+      <section class="memory-block">
+        <div class="block-title"><span>Nguyên liệu đang có</span><b id="inventoryCount">0</b></div>
+        <div class="chips" id="inventoryList"><span class="empty">Chưa có dữ liệu</span></div>
+      </section>
+      <section class="memory-block">
+        <div class="block-title"><span>Đã nấu gần đây</span></div>
+        <div class="memory-list" id="historyList"><span class="empty">Chưa có lịch sử</span></div>
+      </section>
+      <section class="memory-block">
+        <div class="block-title"><span>Sở thích</span></div>
+        <div class="memory-list" id="preferenceList"><span class="empty">Chưa thiết lập</span></div>
+      </section>
+      <section class="agent-flow">
+        <span>AGENT WORKFLOW</span>
+        <div>Goal</div><i></i><div>Planner</div><i></i><div>Tools</div><i></i><div>Reflect</div>
+      </section>
+    </aside>
+    <button class="panel-backdrop" id="panelBackdrop" aria-label="Đóng panel"></button>
+  </div>
+  <section class="session-dialog" id="sessionDialog" aria-hidden="true">
+    <div class="session-dialog-card" role="dialog" aria-modal="true" aria-labelledby="sessionDialogTitle">
+      <span class="eyebrow">SESSION MEMORY</span>
+      <h3 id="sessionDialogTitle">Bạn muốn tạo phiên nấu ăn mới hay tiếp tục phiên cũ?</h3>
+      <p>Phiên mới sẽ xóa nguyên liệu và ngữ cảnh hiện tại, nhưng vẫn giữ sở thích, lịch sử món và công thức đã lưu.</p>
+      <label><input type="radio" name="sessionChoice" value="continue" checked> Tiếp tục phiên cũ</label>
+      <label><input type="radio" name="sessionChoice" value="new"> Bắt đầu phiên mới</label>
+      <div>
+        <button class="secondary" id="cancelSessionDialog">Hủy</button>
+        <button id="confirmSessionChoice">Xác nhận</button>
+      </div>
+    </div>
+  </section>
+  <script src="/static/app.js?v=4.1.0"></script>
+</body>
+</html>

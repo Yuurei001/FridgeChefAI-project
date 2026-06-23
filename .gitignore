@@ -1,0 +1,59 @@
+# Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+
+# Environments
+venv/
+.venv/
+env/
+
+# Config & Keys
+.env
+.env.local
+
+# Project Uploads, Runs and Data
+app/data/sessions/
+app/data/fridgechef.db
+uploads/
+results/
+runs/
+logs/
+*.log
+
+# ML Models
+*.pt
+*.onnx
+*.engine
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDEs
+.idea/
+.vscode/
+
+# Academic / Backup documents (excluded from git upload)
+docs/reports/
+docs/slides/
+docs/user_guide/
+docs/defense/
+docs/documentation/
+*.docx
+*.pptx
+*.pdf
+*.zip
+*.rar
+03_BanGiao/
+06_Demo/
+07_Database/
+FridgeChef_cache/
+FridgeChef_cache.zip
+PROJECT_MANIFEST.json
+VERSION.txt
+CHECKLIST_BAN_GIAO.md
